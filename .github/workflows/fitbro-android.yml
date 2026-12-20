@@ -47,13 +47,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk FitBro-v4-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk FitBro-v5-debug.apk
       - name: Verify APK signature
         working-directory: ${{ steps.android.outputs.dir }}
         run: |
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/34.0.0/apksigner" verify --verbose FitBro-v4-debug.apk
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/34.0.0/apksigner" verify --verbose FitBro-v5-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FitBro-v4-debug
-          path: ${{ steps.android.outputs.dir }}/FitBro-v4-debug.apk
+          name: FitBro-v5-debug
+          path: ${{ steps.android.outputs.dir }}/FitBro-v5-debug.apk
           if-no-files-found: error

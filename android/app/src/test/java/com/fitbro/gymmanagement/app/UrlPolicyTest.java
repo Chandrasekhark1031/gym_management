@@ -5,6 +5,12 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class UrlPolicyTest {
+    @Test public void useVerifiedCanonicalOriginRatherThanRetiredRedirect() {
+        assertEquals("https://fitbro-gym-management.chandra2001ks.chatgpt.site/", UrlPolicy.HOME);
+        assertTrue(UrlPolicy.trusted(UrlPolicy.HOME));
+        assertFalse(UrlPolicy.trusted("https://fitbro-github-upgrade.chandra2001ks.chatgpt.site/"));
+    }
+
     @Test public void fitBroRoutesRemainOnTheirOriginalOrigin() {
         for (String route : new String[]{"/", "/login", "/owner/register",
                 "/customer/login", "/dashboard", "/customer/dashboard",
@@ -16,7 +22,7 @@ public class UrlPolicyTest {
 
     @Test public void rejectInsecureAndLookalikeOrigins() {
         for (String candidate : new String[]{
-                null, "", "http://fitbro-github-upgrade.chandra2001ks.chatgpt.site/",
+                null, "", "http://fitbro-gym-management.chandra2001ks.chatgpt.site/",
                 UrlPolicy.ORIGIN + ".example.com/",
                 UrlPolicy.ORIGIN + ":8443/",
                 UrlPolicy.ORIGIN + "@example.com/",

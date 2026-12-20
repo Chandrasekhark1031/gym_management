@@ -1,4 +1,4 @@
-# FitBro Android — version 4.0
+# FitBro Android — version 5.0
 
 Repository setup: this Android project lives in android/. Pushes to codex/fitbro-android-apk automatically run the APK workflow. The website source and main branch are unchanged by this installation.
 
@@ -9,9 +9,10 @@ A standalone **native Android Gradle project** for the FitBro website. It is an 
 - GitHub PR: https://github.com/Chandrasekhark1031/gym_management/pull/1
 - Inspected branch: `codex/fitbro-ui-upgrade`
 - Inspected commit: `a49435732040f21f389923b8aaa55f4f514c5c68`
-- Live FitBro URL: https://fitbro-github-upgrade.chandra2001ks.chatgpt.site/
+- Live FitBro URL: https://fitbro-gym-management.chandra2001ks.chatgpt.site/
+- v5 uses the new verified production origin directly (the former FitBro URL now sends an HTTP 307 redirect here). Unknown origins still remain blocked. A blocked redirect now shows a retry screen rather than a blank WebView.
 - App identity: `com.fitbro.gymmanagement.app`
-- Version code/name: 4 / 4.0
+- Version code/name: 5 / 5.0
 - Minimum Android: 7.0 (API 24); compile/target SDK: 35.
 - Android Gradle Plugin: 8.7.3, Gradle: 8.9, recommended JDK: 17.
 - Launcher art: the exact saved FitBro icon previously used in FitBro v3, embedded in the app.
@@ -80,8 +81,8 @@ The workflow must exist on your repository's default branch for manual dispatch.
 2. Choose **FitBro Android APK**.
 3. Select **Run workflow**, choose the branch that contains the project, then Run workflow.
 4. Wait for the job to succeed. It runs tests, Android lint, APK compilation and signature verification before uploading the artifact.
-5. Open the successful run → **Artifacts** → **FitBro-v4-debug**.
-6. Download the artifact ZIP and extract `FitBro-v4-debug.apk` onto the Android phone.
+5. Open the successful run → **Artifacts** → **FitBro-v5-debug**.
+6. Download the artifact ZIP and extract `FitBro-v5-debug.apk` onto the Android phone.
 
 If the workflow fails, open its job log; there will be no claimed working APK from this workflow until the build and signature check succeed. GitHub Actions is subject to your repo's Actions settings and usage limits.
 

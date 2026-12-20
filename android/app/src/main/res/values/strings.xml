@@ -3,6 +3,8 @@
     <string name="app_name">FitBro</string>
     <string name="offline_title">FitBro could not load</string>
     <string name="offline_message">Check your connection and try again. FitBro uses your gym’s live website.</string>
+    <string name="blocked_navigation_message">The website tried to open an address outside the verified FitBro site. Try again or open FitBro in your browser.</string>
+    <string name="open_browser">Open FitBro in browser</string>
     <string name="retry">Try again</string>
     <string name="home">Go to FitBro home</string>
 </resources>

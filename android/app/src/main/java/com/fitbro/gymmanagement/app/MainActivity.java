@@ -60,6 +60,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private ProgressBar progress;
     private LinearLayout errorPanel;
+    private TextView errorExplanation;
     private String lastTrustedUrl = UrlPolicy.HOME;
     private boolean failed;
     private ValueCallback<Uri[]> pendingUpload;
@@ -129,12 +130,12 @@ public final class MainActivity extends Activity {
         heading.setTextColor(Color.rgb(34, 51, 32));
         heading.setGravity(Gravity.CENTER);
         errorPanel.addView(heading);
-        TextView explanation = new TextView(this);
-        explanation.setText(R.string.offline_message);
-        explanation.setTextSize(16);
-        explanation.setGravity(Gravity.CENTER);
-        explanation.setPadding(0, dp(12), 0, dp(20));
-        errorPanel.addView(explanation);
+        errorExplanation = new TextView(this);
+        errorExplanation.setText(R.string.offline_message);
+        errorExplanation.setTextSize(16);
+        errorExplanation.setGravity(Gravity.CENTER);
+        errorExplanation.setPadding(0, dp(12), 0, dp(20));
+        errorPanel.addView(errorExplanation);
         Button retry = new Button(this);
         retry.setText(R.string.retry);
         retry.setOnClickListener(v -> load(lastTrustedUrl));
@@ -143,6 +144,10 @@ public final class MainActivity extends Activity {
         home.setText(R.string.home);
         home.setOnClickListener(v -> load(UrlPolicy.HOME));
         errorPanel.addView(home);
+        Button browser = new Button(this);
+        browser.setText(R.string.open_browser);
+        browser.setOnClickListener(v -> openExternal(UrlPolicy.HOME));
+        errorPanel.addView(browser);
         root.addView(errorPanel, new FrameLayout.LayoutParams(-1, -1));
         errorPanel.setVisibility(View.GONE);
     }
@@ -177,7 +182,8 @@ public final class MainActivity extends Activity {
                 if (request.hasGesture() && UrlPolicy.externalLink(destination)) {
                     openExternal(destination);
                 } else {
-                    toast("FitBro blocked navigation outside its secure website.");
+                    // Never leave a blank screen when a server redirect is rejected.
+                    showError(R.string.blocked_navigation_message);
                 }
                 return true;
             }
@@ -185,7 +191,7 @@ public final class MainActivity extends Activity {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (!UrlPolicy.trusted(url)) {
                     view.stopLoading();
-                    showError();
+                    showError(R.string.blocked_navigation_message);
                     return;
                 }
                 lastTrustedUrl = url;
@@ -328,11 +334,18 @@ public final class MainActivity extends Activity {
     private void load(String url) {
         failed = false;
         errorPanel.setVisibility(View.GONE);
+        progress.setProgress(0);
+        progress.setVisibility(View.VISIBLE);
         if (web != null) web.loadUrl(UrlPolicy.trusted(url) ? url : UrlPolicy.HOME);
     }
 
     private void showError() {
+        showError(R.string.offline_message);
+    }
+
+    private void showError(int message) {
         failed = true;
+        errorExplanation.setText(message);
         progress.setVisibility(View.GONE);
         errorPanel.setVisibility(View.VISIBLE);
     }

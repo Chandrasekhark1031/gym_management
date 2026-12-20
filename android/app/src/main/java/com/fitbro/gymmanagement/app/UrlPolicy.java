@@ -2,9 +2,9 @@ package com.fitbro.gymmanagement.app;
 
 import java.net.URI;
 
-/** The only top-level origin allowed in FitBro's authenticated WebView. */
+/** The current canonical HTTPS origin of FitBro; the retired host redirects here. */
 final class UrlPolicy {
-    static final String ORIGIN = "https://fitbro-github-upgrade.chandra2001ks.chatgpt.site";
+    static final String ORIGIN = "https://fitbro-gym-management.chandra2001ks.chatgpt.site";
     static final String HOME = ORIGIN + "/";
     private static final String HOST = URI.create(ORIGIN).getHost();
 
