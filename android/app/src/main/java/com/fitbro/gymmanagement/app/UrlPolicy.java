@@ -6,6 +6,9 @@ import java.net.URI;
 final class UrlPolicy {
     static final String ORIGIN = "https://fitbro-gym-management.chandra2001ks.chatgpt.site";
     static final String HOME = ORIGIN + "/";
+    static final String LOGIN = ORIGIN + "/login";
+    // Direct requests to /login redirect to / at the host. Start from the SPA shell.
+    static final String LOGIN_START = HOME + "#fitbro-app-login";
     private static final String HOST = URI.create(ORIGIN).getHost();
 
     private UrlPolicy() {}

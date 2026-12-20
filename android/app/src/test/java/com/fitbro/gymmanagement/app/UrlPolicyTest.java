@@ -11,6 +11,13 @@ public class UrlPolicyTest {
         assertFalse(UrlPolicy.trusted("https://fitbro-github-upgrade.chandra2001ks.chatgpt.site/"));
     }
 
+    @Test public void launchUsesTheTrustedSpaShellAndOneTimeLoginFragment() {
+        assertEquals(UrlPolicy.ORIGIN + "/login", UrlPolicy.LOGIN);
+        assertEquals(UrlPolicy.HOME + "#fitbro-app-login", UrlPolicy.LOGIN_START);
+        assertTrue(UrlPolicy.trusted(UrlPolicy.LOGIN));
+        assertTrue(UrlPolicy.trusted(UrlPolicy.LOGIN_START));
+    }
+
     @Test public void fitBroRoutesRemainOnTheirOriginalOrigin() {
         for (String route : new String[]{"/", "/login", "/owner/register",
                 "/customer/login", "/dashboard", "/customer/dashboard",

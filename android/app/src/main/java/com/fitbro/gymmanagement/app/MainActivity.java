@@ -63,6 +63,8 @@ public final class MainActivity extends Activity {
     private TextView errorExplanation;
     private String lastTrustedUrl = UrlPolicy.HOME;
     private boolean failed;
+    private boolean loginStartPending;
+    private String loginStartScript;
     private ValueCallback<Uri[]> pendingUpload;
     private byte[] pendingCsv;
 
@@ -83,9 +85,10 @@ public final class MainActivity extends Activity {
 
         configureWebView();
         boolean restored = savedInstanceState != null
+                && !savedInstanceState.getBoolean("fitbroLoginStartPending", false)
                 && web.restoreState(savedInstanceState) != null
                 && UrlPolicy.trusted(web.getUrl());
-        if (!restored) load(UrlPolicy.HOME);
+        if (!restored) load(UrlPolicy.LOGIN_START);
     }
 
     private int dp(int value) {
@@ -138,7 +141,7 @@ public final class MainActivity extends Activity {
         errorPanel.addView(errorExplanation);
         Button retry = new Button(this);
         retry.setText(R.string.retry);
-        retry.setOnClickListener(v -> load(lastTrustedUrl));
+        retry.setOnClickListener(v -> load(loginStartPending ? UrlPolicy.LOGIN_START : lastTrustedUrl));
         errorPanel.addView(retry);
         Button home = new Button(this);
         home.setText(R.string.home);
@@ -202,7 +205,26 @@ public final class MainActivity extends Activity {
 
             @Override public void onPageFinished(WebView view, String url) {
                 progress.setVisibility(View.GONE);
-                if (UrlPolicy.trusted(url)) CookieManager.getInstance().flush();
+                if (UrlPolicy.trusted(url)) {
+                    CookieManager.getInstance().flush();
+                    if (loginStartPending && !failed) {
+                        // Also works on older WebViews without document-start scripts.
+                        // The script only acts on the private startup fragment.
+                        if (loginStartScript != null) {
+                            view.evaluateJavascript(loginStartScript, value -> {
+                                if (web == view && loginStartPending && !failed) {
+                                    loginStartPending = false;
+                                    lastTrustedUrl = UrlPolicy.trusted(view.getUrl())
+                                            ? view.getUrl() : UrlPolicy.LOGIN;
+                                    view.setAlpha(1f);
+                                }
+                            });
+                        } else {
+                            loginStartPending = false;
+                            view.setAlpha(1f);
+                        }
+                    }
+                }
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request,
@@ -264,9 +286,29 @@ public final class MainActivity extends Activity {
             }
         });
 
+        installLoginStart();
         installCsvSupport();
         web.setDownloadListener((url, userAgent, disposition, mimeType, length) ->
                 toast("This download needs a browser or an updated Android System WebView."));
+    }
+
+    private void installLoginStart() {
+        try (InputStream input = getAssets().open("login-start.js");
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[1024];
+            for (int n; (n = input.read(buffer)) != -1;) output.write(buffer, 0, n);
+            loginStartScript = new String(output.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return;
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            try {
+                WebViewCompat.addDocumentStartJavaScript(web, loginStartScript,
+                        Collections.singleton(UrlPolicy.ORIGIN));
+            } catch (RuntimeException ignored) {
+                // onPageFinished applies the same safe same-origin routing fallback.
+            }
+        }
     }
 
     private void installCsvSupport() {
@@ -336,7 +378,18 @@ public final class MainActivity extends Activity {
         errorPanel.setVisibility(View.GONE);
         progress.setProgress(0);
         progress.setVisibility(View.VISIBLE);
-        if (web != null) web.loadUrl(UrlPolicy.trusted(url) ? url : UrlPolicy.HOME);
+        loginStartPending = UrlPolicy.LOGIN_START.equals(url);
+        if (web != null) {
+            web.setAlpha(loginStartPending ? 0f : 1f);
+            if (loginStartPending) {
+                // Do not leave the view hidden if an older WebView omits the finish callback.
+                WebView startingView = web;
+                startingView.postDelayed(() -> {
+                    if (web == startingView) startingView.setAlpha(1f);
+                }, 8000);
+            }
+            web.loadUrl(UrlPolicy.trusted(url) ? url : UrlPolicy.HOME);
+        }
     }
 
     private void showError() {
@@ -421,7 +474,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (failed) {
-            load(UrlPolicy.HOME);
+            load(loginStartPending ? UrlPolicy.LOGIN_START : UrlPolicy.HOME);
         } else if (web != null && web.canGoBack()) {
             web.goBack();
         } else {
@@ -431,6 +484,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putBoolean("fitbroLoginStartPending", loginStartPending);
         if (web != null) web.saveState(outState);
     }
 
