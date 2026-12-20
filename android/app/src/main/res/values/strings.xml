@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FitBro</string>
+    <string name="offline_title">FitBro could not load</string>
+    <string name="offline_message">Check your connection and try again. FitBro uses your gym’s live website.</string>
+    <string name="retry">Try again</string>
+    <string name="home">Go to FitBro home</string>
+</resources>

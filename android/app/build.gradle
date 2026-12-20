@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.fitbro.gymmanagement.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.fitbro.gymmanagement.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 4
+        versionName '4.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Release signing is intentionally not configured in source control.
+        }
+    }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    testImplementation 'junit:junit:4.13.2'
+}
