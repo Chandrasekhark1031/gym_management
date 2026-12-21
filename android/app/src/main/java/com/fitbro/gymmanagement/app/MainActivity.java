@@ -145,7 +145,7 @@ public final class MainActivity extends Activity {
         errorPanel.addView(retry);
         Button home = new Button(this);
         home.setText(R.string.home);
-        home.setOnClickListener(v -> load(UrlPolicy.HOME));
+        home.setOnClickListener(v -> load(UrlPolicy.LOGIN_START));
         errorPanel.addView(home);
         Button browser = new Button(this);
         browser.setText(R.string.open_browser);
@@ -207,22 +207,20 @@ public final class MainActivity extends Activity {
                 progress.setVisibility(View.GONE);
                 if (UrlPolicy.trusted(url)) {
                     CookieManager.getInstance().flush();
-                    if (loginStartPending && !failed) {
-                        // Also works on older WebViews without document-start scripts.
-                        // The script only acts on the private startup fragment.
-                        if (loginStartScript != null) {
-                            view.evaluateJavascript(loginStartScript, value -> {
-                                if (web == view && loginStartPending && !failed) {
-                                    loginStartPending = false;
-                                    lastTrustedUrl = UrlPolicy.trusted(view.getUrl())
-                                            ? view.getUrl() : UrlPolicy.LOGIN;
-                                    view.setAlpha(1f);
-                                }
-                            });
-                        } else {
-                            loginStartPending = false;
-                            view.setAlpha(1f);
-                        }
+                    // Apply app-only chrome and root-route guarding on every trusted page,
+                    // including older WebViews without document-start script support.
+                    if (!failed && UrlPolicy.trusted(view.getUrl()) && loginStartScript != null) {
+                        view.evaluateJavascript(loginStartScript, value -> {
+                            if (web == view && loginStartPending && !failed) {
+                                loginStartPending = false;
+                                lastTrustedUrl = UrlPolicy.trusted(view.getUrl())
+                                        ? view.getUrl() : UrlPolicy.LOGIN;
+                                view.setAlpha(1f);
+                            }
+                        });
+                    } else if (loginStartPending && !failed) {
+                        loginStartPending = false;
+                        view.setAlpha(1f);
                     }
                 }
             }
@@ -388,7 +386,7 @@ public final class MainActivity extends Activity {
                     if (web == startingView) startingView.setAlpha(1f);
                 }, 8000);
             }
-            web.loadUrl(UrlPolicy.trusted(url) ? url : UrlPolicy.HOME);
+            web.loadUrl(UrlPolicy.trusted(url) ? url : UrlPolicy.LOGIN_START);
         }
     }
 
@@ -474,7 +472,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (failed) {
-            load(loginStartPending ? UrlPolicy.LOGIN_START : UrlPolicy.HOME);
+            load(UrlPolicy.LOGIN_START);
         } else if (web != null && web.canGoBack()) {
             web.goBack();
         } else {

@@ -39,7 +39,7 @@ jobs:
         run: |
           command -v sdkmanager
           sdkmanager --list_installed
-      - name: Check CSV integration
+      - name: Check CSV and app-only navigation
         working-directory: ${{ steps.android.outputs.dir }}
         run: |
           node tests/csv-download.test.cjs
@@ -49,13 +49,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk FitBro-v6-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk FitBro-v7-debug.apk
       - name: Verify APK signature
         working-directory: ${{ steps.android.outputs.dir }}
         run: |
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/34.0.0/apksigner" verify --verbose FitBro-v6-debug.apk
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/34.0.0/apksigner" verify --verbose FitBro-v7-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FitBro-v6-debug
-          path: ${{ steps.android.outputs.dir }}/FitBro-v6-debug.apk
+          name: FitBro-v7-debug
+          path: ${{ steps.android.outputs.dir }}/FitBro-v7-debug.apk
           if-no-files-found: error
