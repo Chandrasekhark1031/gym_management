@@ -6,7 +6,7 @@ const rawScript = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/l
 const logo = fs.readFileSync(path.join(__dirname, '../app/src/main/res/drawable-nodpi/fitbro_icon.png')).toString('base64');
 assert.ok(logo.startsWith('iVBOR'));
 const script = rawScript.replace('__FITBRO_ANDROID_LOGO_BASE64__', logo);
-const origin = 'https://fitbro-gym-management.chandra2001ks.chatgpt.site';
+const origin = 'https://fitbro-gym-management-new.chandraaa-6049.chatgpt.site';
 
 function execute(url, {mainFrame=true, hasHead=true}={}) {
   let location = new URL(url);

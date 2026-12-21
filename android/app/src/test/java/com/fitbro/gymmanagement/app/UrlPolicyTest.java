@@ -6,9 +6,9 @@ import static org.junit.Assert.*;
 
 public class UrlPolicyTest {
     @Test public void useVerifiedCanonicalOriginRatherThanRetiredRedirect() {
-        assertEquals("https://fitbro-gym-management.chandra2001ks.chatgpt.site/", UrlPolicy.HOME);
+        assertEquals("https://fitbro-gym-management-new.chandraaa-6049.chatgpt.site/", UrlPolicy.HOME);
         assertTrue(UrlPolicy.trusted(UrlPolicy.HOME));
-        assertFalse(UrlPolicy.trusted("https://fitbro-github-upgrade.chandra2001ks.chatgpt.site/"));
+        assertFalse(UrlPolicy.trusted("https://fitbro-gym-management.chandra2001ks.chatgpt.site/"));
     }
 
     @Test public void launchUsesTheTrustedSpaShellAndOneTimeLoginFragment() {
@@ -29,7 +29,7 @@ public class UrlPolicyTest {
 
     @Test public void rejectInsecureAndLookalikeOrigins() {
         for (String candidate : new String[]{
-                null, "", "http://fitbro-gym-management.chandra2001ks.chatgpt.site/",
+                null, "", "http://fitbro-gym-management-new.chandraaa-6049.chatgpt.site/",
                 UrlPolicy.ORIGIN + ".example.com/",
                 UrlPolicy.ORIGIN + ":8443/",
                 UrlPolicy.ORIGIN + "@example.com/",

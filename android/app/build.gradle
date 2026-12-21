@@ -6,11 +6,11 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.fitbro.gymmanagement.app'
+        applicationId 'com.fitbro.gymmanagement.newsite'
         minSdk 24
         targetSdk 35
-        versionCode 9
-        versionName '9.0'
+        versionCode 10
+        versionName '10.0'
     }
 
     compileOptions {

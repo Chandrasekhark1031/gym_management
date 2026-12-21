@@ -9,9 +9,9 @@ A standalone **native Android Gradle project** for the FitBro website. It is an 
 - GitHub PR: https://github.com/Chandrasekhark1031/gym_management/pull/1
 - Inspected branch: `codex/fitbro-ui-upgrade`
 - Inspected commit: `a49435732040f21f389923b8aaa55f4f514c5c68`
-- Live FitBro URL: https://fitbro-gym-management.chandra2001ks.chatgpt.site/
+- Live FitBro URL: https://fitbro-gym-management-new.chandraaa-6049.chatgpt.site/
 - v5 uses the new verified production origin directly (the former FitBro URL now sends an HTTP 307 redirect here). Unknown origins still remain blocked. A blocked redirect now shows a retry screen rather than a blank WebView.
-- App identity: `com.fitbro.gymmanagement.app`
+- App identity: `com.fitbro.gymmanagement.newsite`
 - Version code/name: 5 / 5.0
 - Minimum Android: 7.0 (API 24); compile/target SDK: 35.
 - Android Gradle Plugin: 8.7.3, Gradle: 8.9, recommended JDK: 17.
@@ -127,3 +127,5 @@ The debug APK is intended for your device testing, not Play Store distribution. 
 - AndroidX WebKit API: https://developer.android.com/reference/androidx/webkit/WebViewCompat
 
 See **BUILD-STATUS.md** for the validation actually performed in the preparation environment.
+
+This build uses the new FitBro website and independent package identifier; it can coexist with the original FitBro app.

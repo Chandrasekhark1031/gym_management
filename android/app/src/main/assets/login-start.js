@@ -3,7 +3,7 @@
 // website-owned, including their existing session handling.
 (function () {
   if (window.top !== window ||
-      window.location.origin !== 'https://fitbro-gym-management.chandra2001ks.chatgpt.site') return;
+      window.location.origin !== 'https://fitbro-gym-management-new.chandraaa-6049.chatgpt.site') return;
   if (window.__fitbroAndroidAppChromeInstalled) return;
   window.__fitbroAndroidAppChromeInstalled = true;
 

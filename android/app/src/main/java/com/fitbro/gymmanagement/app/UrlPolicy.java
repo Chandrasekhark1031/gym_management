@@ -2,9 +2,9 @@ package com.fitbro.gymmanagement.app;
 
 import java.net.URI;
 
-/** The current canonical HTTPS origin of FitBro; the retired host redirects here. */
+/** HTTPS origin of the new, independent FitBro Site. */
 final class UrlPolicy {
-    static final String ORIGIN = "https://fitbro-gym-management.chandra2001ks.chatgpt.site";
+    static final String ORIGIN = "https://fitbro-gym-management-new.chandraaa-6049.chatgpt.site";
     static final String HOME = ORIGIN + "/";
     static final String LOGIN = ORIGIN + "/login";
     // Direct requests to /login redirect to / at the host. Start from the SPA shell.
