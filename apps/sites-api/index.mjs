@@ -1,5 +1,6 @@
 import { getStore, statusFor, today, addDays } from './store.mjs';
 import { ApiError, emailInput, hashPassword, accountStatement, accountForMember, accountForEmail, issueSession, endSession, sessionFor, throttle, loginAccount, changeOwnPassword, readJSON } from './auth.mjs';
+import { emailConfigured, welcomeEmail, paymentEmail, runDueReminders, verifyScheduler, emailHistory, requestPasswordReset, applyPasswordReset } from './email.mjs';
 const json = (data,status=200,cookie) => Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...(cookie?{'Set-Cookie':cookie}:{})}});
 const ok = (data={},cookie) => json({success:true,...data},200,cookie);
 const requireValue = (value, message) => { if (!value) throw new ApiError(message); return value; };
@@ -20,13 +21,20 @@ async function context(store) {
 }
 function gymInfo(owner) {return { name:owner.gymName,phone:owner.phone,address:owner.address,logoUrl:owner.photoUrl,upiId:owner.upiId,qrCodeUrl:owner.qrCodeUrl,paymentPhone:owner.paymentPhone,bankCandidateName:owner.bankCandidateName,upiQrPayload:owner.upiId?`upi://pay?pa=${encodeURIComponent(owner.upiId)}&pn=${encodeURIComponent(owner.gymName)}&cu=INR`:null };}
 function userFor(owner,customer) { return customer ? {...customer,role:'customer',gymName:owner.gymName,gymLogoUrl:owner.photoUrl} : {...owner,role:'owner'}; }
-export async function handleAPI(request,env) {
+async function nonBlockingEmail(work,ctx){
+  const job=Promise.resolve().then(work).catch(()=>console.error('Transactional email processing failed.'));
+  if(ctx?.waitUntil)ctx.waitUntil(job);else await job;
+}
+export async function handleAPI(request,env,ctx) {
   try {
     const url=new URL(request.url),path=url.pathname.replace(/^\/api/,'').replace(/\/$/,'')||'/',method=request.method;
     if(!env.DB)throw new ApiError('Workspace storage is unavailable.',503);
     if(!['GET','HEAD'].includes(method)){const origin=request.headers.get('Origin');if((origin&&origin!==url.origin)||request.headers.get('Sec-Fetch-Site')==='cross-site')throw new ApiError('This action must start in your workspace.',403);}
     const isUpload=path.endsWith('/photo')||path.endsWith('/logo')||path.endsWith('/qr-code');
     const body=!['GET','HEAD','DELETE'].includes(method)&&!isUpload?await readJSON(request):{};
+    if(path==='/internal/email-reminders'&&method==='POST'){await verifyScheduler(request,env);return ok({result:await runDueReminders(env)});}
+    if(path==='/auth/forgot-password'&&method==='POST')return ok({message:await requestPasswordReset(request,env,body,ctx)});
+    if(path==='/auth/reset-password'&&method==='POST')return ok({message:await applyPasswordReset(request,env,body)});
     if(path==='/customer/auth/register')throw new ApiError('Customer accounts are created by the gym owner. Please log in with the details provided.',404);
     if(path==='/auth/register'&&method==='POST'){
       const email=emailInput(body.email),values=validateCustomer({...body,email}),gymName=textInput(body.gymName,100);
@@ -89,8 +97,10 @@ export async function handleAPI(request,env) {
     if(path==='/auth/me')return ok({user:owner});
     if(path==='/auth/profile'&&method==='PATCH'){const allowed=fields(body,['name','address','gymName','upiId','bankCandidateName','paymentPhone']);for(const [key,v] of Object.entries(allowed))allowed[key]=textInput(v,500);if(allowed.upiId&&!/^[\w.-]+@[\w.-]+$/.test(allowed.upiId))throw new ApiError('Enter a valid UPI ID.');owner={...owner,...allowed};await store.put('owner',owner);return ok({user:owner});}
     if(path==='/auth/phone'&&method==='PATCH'){if(!/^[6-9]\d{9}$/.test(body.phone))throw new ApiError('Enter a valid mobile number.');owner={...owner,phone:body.phone};await store.put('owner',owner);return ok({user:owner});}
-    if(path==='/auth/email'&&method==='PATCH'){const email=emailInput(body.newEmail||body.email);owner={...owner,email};await env.DB.batch([env.DB.prepare('UPDATE gym_login_accounts SET email=? WHERE id=?').bind(email,account.id),store.putStatement('owner',owner)]);return ok({user:owner});}
+    if(path==='/auth/email'&&method==='PATCH'){const email=emailInput(body.newEmail||body.email);owner={...owner,email};await env.DB.batch([env.DB.prepare('UPDATE gym_login_accounts SET email=? WHERE id=?').bind(email,account.id),store.putStatement('owner',owner),env.DB.prepare('DELETE FROM gym_password_reset_tokens WHERE account_id=?').bind(account.id)]);return ok({user:owner});}
     if(['/auth/profile/logo','/auth/profile/qr-code'].includes(path)&&method==='POST'){const isQr=path.endsWith('qr-code'),key=isQr?'qrCodeUrl':'photoUrl';const uploaded=await upload(request,env,isQr?'qrCode':'logo',account.owner_id);owner={...owner,[key]:uploaded};await store.put('owner',owner);return ok({[key]:uploaded,user:owner});}
+    if(path==='/emails/history'&&method==='GET')return ok({configured:emailConfigured(env),emails:await emailHistory(env,account.owner_id,url.searchParams.get('before'))});
+    if(path==='/emails/reminders'&&method==='POST'){await throttle(env.DB,'reminder-owner:'+account.owner_id,4,900000);return ok({result:await runDueReminders(env,account.owner_id)});}
     const data=await context(store);
     if(path==='/dashboard/stats'){return ok({stats:{totalCustomers:data.customers.length,activeMemberships:data.customers.filter(c=>['ACTIVE','EXPIRING_SOON'].includes(c.membershipStatus)).length,expiringWithin7Days:data.memberships.filter(m=>m.status==='EXPIRING_SOON').length,expiredMemberships:data.memberships.filter(m=>m.status==='EXPIRED').length,activePlans:data.plans.filter(p=>p.isActive).length,totalPayments:data.payments.length,totalPaymentAmount:data.payments.filter(p=>p.status==='PAID').reduce((s,p)=>s+p.amount,0),pendingVerifications:data.payments.filter(p=>p.status==='PENDING').length}});}
     if(path==='/dashboard/expiring-memberships')return ok({memberships:data.memberships.filter(m=>m.status==='EXPIRING_SOON').map(m=>({...m,phone:m.customerPhone,expiryDate:m.endDate}))});
@@ -99,7 +109,7 @@ export async function handleAPI(request,env) {
     if(path==='/customers'&&method==='POST'){
       const values=validateCustomer(body);if(data.customers.some(c=>c.phone===values.phone))throw new ApiError('Phone number already exists.');
       const password_hash=await hashPassword(body.password),c={id:crypto.randomUUID(),...values,accountStatus:'ACTIVE',hasLogin:true,photoUrl:'',createdAt:new Date().toISOString()};
-      await env.DB.batch([accountStatement(env.DB,{id:crypto.randomUUID(),owner_id:account.owner_id,customer_id:c.id,role:'customer',email:c.email,password_hash}),store.putStatement('customer',c)]);return ok({customer:c});
+      await env.DB.batch([accountStatement(env.DB,{id:crypto.randomUUID(),owner_id:account.owner_id,customer_id:c.id,role:'customer',email:c.email,password_hash}),store.putStatement('customer',c)]);await nonBlockingEmail(()=>welcomeEmail(env,account.owner_id,owner,c),ctx);return ok({customer:c});
     }
     const cpath=path.match(/^\/customers\/([^/]+)(?:\/(status|photo))?$/);
     if(cpath){
@@ -107,7 +117,7 @@ export async function handleAPI(request,env) {
       if(cpath[2]==='photo'&&method==='POST'){const photoUrl=await upload(request,env,'photo',account.owner_id);const saved=await store.put('customer',{...c,photoUrl});return ok({customer:saved});}
       if(cpath[2]==='status'&&method==='PATCH'){
         if(!['ACTIVE','INACTIVE'].includes(body.accountStatus))throw new ApiError('Invalid account status.');const saved={...c,accountStatus:body.accountStatus};
-        const statements=[store.putStatement('customer',saved)];if(body.accountStatus==='INACTIVE')statements.push(env.DB.prepare('DELETE FROM gym_login_sessions WHERE account_id IN (SELECT id FROM gym_login_accounts WHERE owner_id=? AND customer_id=?)').bind(account.owner_id,c.id));
+        const statements=[store.putStatement('customer',saved)];if(body.accountStatus==='INACTIVE')statements.push(env.DB.prepare('DELETE FROM gym_login_sessions WHERE account_id IN (SELECT id FROM gym_login_accounts WHERE owner_id=? AND customer_id=?)').bind(account.owner_id,c.id),env.DB.prepare('DELETE FROM gym_password_reset_tokens WHERE account_id IN (SELECT id FROM gym_login_accounts WHERE owner_id=? AND customer_id=?)').bind(account.owner_id,c.id));
         await env.DB.batch(statements);return ok({customer:saved});
       }
       if(!cpath[2]&&method==='GET')return ok({customer:data.customers.find(v=>v.id===c.id),memberships:data.memberships.filter(m=>m.customerId===c.id),payments:data.payments.filter(p=>p.customerId===c.id)});
@@ -116,7 +126,7 @@ export async function handleAPI(request,env) {
         const a=await accountForMember(env.DB,account.owner_id,c.id);if(!a)throw new ApiError('Customer login account is unavailable.',409);
         const h=body.password?await hashPassword(body.password):a.password_hash,saved={...c,...values};
         const statements=[env.DB.prepare('UPDATE gym_login_accounts SET email=?,password_hash=? WHERE id=?').bind(values.email,h,a.id),store.putStatement('customer',saved)];
-        if(body.password||values.email!==a.email)statements.push(env.DB.prepare('DELETE FROM gym_login_sessions WHERE account_id=?').bind(a.id));
+        if(body.password||values.email!==a.email)statements.push(env.DB.prepare('DELETE FROM gym_login_sessions WHERE account_id=?').bind(a.id),env.DB.prepare('DELETE FROM gym_password_reset_tokens WHERE account_id=?').bind(a.id));
         await env.DB.batch(statements);return ok({customer:saved});
       }
       if(!cpath[2]&&method==='DELETE'){
@@ -134,7 +144,7 @@ export async function handleAPI(request,env) {
     if(mpath){const m=await mustGet(store,mpath[1],'membership');if(mpath[2]==='renew'&&method==='POST'){const p=await mustGet(store,body.planId||m.planId,'plan');if(!p.isActive)throw new ApiError('This plan is paused.');const start=m.endDate>today()?m.endDate:today(),renewed={...m,id:body.mode==='create_new'?crypto.randomUUID():m.id,planId:p.id,startDate:body.mode==='create_new'?start:(m.endDate<today()?today():m.startDate),endDate:addDays(start,p.durationDays),cancelled:false};await store.put('membership',renewed);return ok({membership:{...renewed,...statusFor(renewed)}});}if(method==='PUT'){const p=await mustGet(store,body.planId||m.planId,'plan'),startDate=dateInput(body.startDate,m.startDate);const saved={...m,planId:p.id,startDate,endDate:body.planId||body.startDate?addDays(startDate,p.durationDays):m.endDate};await store.put('membership',saved);return ok({membership:{...saved,...statusFor(saved)}});}if(method==='DELETE'){if(data.payments.some(p=>p.membershipId===m.id))throw new ApiError('This membership has linked payment history.');await store.remove(m.id,'membership');return ok();}}
     if(path==='/payments'&&method==='GET')return ok({payments:data.payments});
     const paypath=path.match(/^\/payments\/([^/]+)$/);
-    if(path==='/payments'&&method==='POST'||paypath&&method==='PUT'){const existing=paypath?await mustGet(store,paypath[1],'payment'):null,merged={...existing,...body};const c=await mustGet(store,existing?.customerId||body.customerId,'customer');if(!methods.includes(merged.paymentMethod)||!paymentStatuses.includes(merged.status))throw new ApiError('Invalid payment method or status.');if(merged.membershipId){const m=await mustGet(store,merged.membershipId,'membership');if(m.customerId!==c.id)throw new ApiError('Membership must belong to this customer.');}const p={id:existing?.id||crypto.randomUUID(),customerId:c.id,membershipId:merged.membershipId||null,amount:amountInput(merged.amount),paymentDate:dateInput(merged.paymentDate),paymentMethod:merged.paymentMethod,status:merged.status,notes:textInput(merged.notes||'',1000),createdAt:existing?.createdAt||new Date().toISOString()};await store.put('payment',p);return ok({payment:p});}
+    if(path==='/payments'&&method==='POST'||paypath&&method==='PUT'){const existing=paypath?await mustGet(store,paypath[1],'payment'):null,merged={...existing,...body};const c=await mustGet(store,existing?.customerId||body.customerId,'customer');if(!methods.includes(merged.paymentMethod)||!paymentStatuses.includes(merged.status))throw new ApiError('Invalid payment method or status.');if(merged.membershipId){const m=await mustGet(store,merged.membershipId,'membership');if(m.customerId!==c.id)throw new ApiError('Membership must belong to this customer.');}const p={id:existing?.id||crypto.randomUUID(),customerId:c.id,membershipId:merged.membershipId||null,amount:amountInput(merged.amount),paymentDate:dateInput(merged.paymentDate),paymentMethod:merged.paymentMethod,status:merged.status,notes:textInput(merged.notes||'',1000),createdAt:existing?.createdAt||new Date().toISOString()};await store.put('payment',p);if(p.status==='PAID'&&existing?.status!=='PAID')await nonBlockingEmail(()=>paymentEmail(env,account.owner_id,owner,c,p),ctx);return ok({payment:p});}
     if(paypath&&method==='GET')return ok({payment:await mustGet(store,paypath[1],'payment')});
     if(path==='/notifications'&&method==='GET'){const ns=(await store.list('notification')).filter(n=>n.audience==='owner');return ok({notifications:ns,unreadCount:ns.filter(n=>!n.isRead).length});}
     if(path==='/notifications/remind'&&method==='POST'){const c=await mustGet(store,body.customerId,'customer'),m=data.latest(c.id);requireValue(m,'No membership found.');const id=`reminder-${m.id}-${m.endDate}-${today()}`;const n={id,audience:'customer',customerId:c.id,title:'Your next chapter starts soon',message:`Your ${m.planName} membership ends on ${m.endDate}. Please contact ${owner.gymName} to renew.`,isRead:false,type:'CUSTOMER_RENEWAL',createdAt:new Date().toISOString()};await store.batch([['notification',n]],true);return ok({notification:n});}
@@ -156,9 +166,9 @@ async function upload(request,env,field,ownerId) {
   if(!valid)throw new ApiError('The image file could not be verified.');
   const key=ownerId+'/'+crypto.randomUUID()+'.'+ext;await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:file.type}});return `/api/uploads/${key}`;
 }
-export default { async fetch(request,env) {
+export default { async fetch(request,env,ctx) {
   const path=new URL(request.url).pathname;
-  if(path.startsWith('/api/'))return handleAPI(request,env);
+  if(path.startsWith('/api/'))return handleAPI(request,env,ctx);
   const asset=await env.ASSETS.fetch(request);
   if(asset.status===404 && !path.split('/').pop().includes('.'))return env.ASSETS.fetch(new Request(new URL('/index.html',request.url),request));
   return asset;

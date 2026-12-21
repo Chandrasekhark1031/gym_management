@@ -12,6 +12,7 @@ import CustomerDetail from './pages/owner/CustomerDetail';
 import Plans from './pages/owner/Plans';
 import Memberships from './pages/owner/Memberships';
 import Payments from './pages/owner/Payments';
+import EmailHistory from './pages/owner/EmailHistory';
 import Notifications from './pages/owner/Notifications';
 import Profile from './pages/owner/Profile';
 import Settings from './pages/owner/Settings';
@@ -53,6 +54,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       {!user ? (
         <>
           <Route path="/login" element={<Login />} />
@@ -62,8 +65,6 @@ export default function App() {
           <Route path="/owner/register" element={<Register />} />
           <Route path="/customer/login" element={<Login defaultRole="customer" />} />
           <Route path="/customer/register" element={<Navigate to="/customer/login" replace />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </>
       ) : user.role === 'owner' ? (
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="/memberships" element={<Memberships />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/emails" element={<EmailHistory />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/customer/*" element={<Navigate to="/dashboard" replace />} />

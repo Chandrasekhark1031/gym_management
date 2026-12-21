@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Dumbbell, LayoutDashboard, Users, Layers3, CalendarDays, Wallet, Bell, Settings2, UserRound, QrCode, LogOut, ArrowUpRight } from 'lucide-react';
+import { Dumbbell, LayoutDashboard, Users, Layers3, CalendarDays, Wallet, Bell, Mail, Settings2, UserRound, QrCode, LogOut, ArrowUpRight } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const ownerLinks = [
@@ -9,6 +9,7 @@ const ownerLinks = [
   { to: '/plans', label: 'Plans & pricing', icon: Layers3 },
   { to: '/payments', label: 'Payments', icon: Wallet },
   { to: '/notifications', label: 'Notifications', icon: Bell },
+  { to: '/emails', label: 'Email history', icon: Mail },
 ];
 const customerLinks = [
   { to: '/customer/dashboard', label: 'My overview', icon: LayoutDashboard },

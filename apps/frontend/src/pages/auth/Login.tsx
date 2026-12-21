@@ -41,12 +41,13 @@ export default function Login({ defaultRole = 'owner' }: { defaultRole?: 'owner'
       <Link to="/login" aria-current={role === 'owner' ? 'page' : undefined} className={'flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold ' + (role === 'owner' ? 'bg-white text-[#174b40] shadow-sm' : 'text-[#758472]')}><UserRound size={16} />Owner login</Link>
       <Link to="/customer/login" aria-current={role === 'customer' ? 'page' : undefined} className={'flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold ' + (role === 'customer' ? 'bg-white text-[#174b40] shadow-sm' : 'text-[#758472]')}><Users size={16} />Customer login</Link>
     </nav>}
-    footer={role === 'owner' ? <p className="text-sm text-gray-500">New gym owner? <Link to="/owner/register" className="font-semibold text-[#174b40] hover:underline">Create owner account</Link></p> : <p className="text-sm text-gray-500">Need login details or a password reset?<br />Contact your gym owner.</p>}
+    footer={role === 'owner' ? <p className="text-sm text-gray-500">New gym owner? <Link to="/owner/register" className="font-semibold text-[#174b40] hover:underline">Create owner account</Link></p> : <p className="text-sm text-gray-500">Need login details?<br />Contact your gym owner.</p>}
   >
     {(error || sessionError) && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error || sessionError}</p>}
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <Input label="Email address" type="email" autoComplete="username" required error={errors.identifier?.message} {...register('identifier')} />
       <PasswordInput label="Password" autoComplete="current-password" required error={errors.password?.message} {...register('password')} />
+      <div className="flex justify-end"><Link to={'/forgot-password?role='+role} className="text-sm font-semibold text-[#174b40] hover:underline">Forgot password?</Link></div>
       <Button type="submit" loading={isSubmitting} className="w-full min-h-12"><LogIn size={17} />Log in as {role}</Button>
     </form>
   </AuthCard>;

@@ -13,3 +13,14 @@ export const sessions = sqliteTable('gym_login_sessions', {
 export const authLimits = sqliteTable('gym_auth_limits', {
   key:text('key').primaryKey(),attempts:integer('attempts').notNull(),resetAt:integer('reset_at').notNull(),
 });
+export const emailEvents = sqliteTable('gym_email_events', {
+  ownerId:text('owner_id').notNull(), id:text('id').notNull(), customerId:text('customer_id'),
+  recipient:text('recipient').notNull(), type:text('type').notNull(), subject:text('subject').notNull(),
+  status:text('status').notNull(), createdAt:text('created_at').notNull(),
+  providerId:text('provider_id'), errorCode:text('error_code'),
+},t=>[primaryKey({columns:[t.ownerId,t.id]}),index('idx_email_events_history').on(t.ownerId,t.createdAt)]);
+export const passwordResetTokens = sqliteTable('gym_password_reset_tokens',{
+  accountId:text('account_id').primaryKey().notNull().references(()=>accounts.id,{onDelete:'cascade'}),
+  tokenHash:text('token_hash').notNull(),expiresAt:integer('expires_at').notNull(),
+  accountEmail:text('account_email').notNull(),passwordHash:text('password_hash').notNull(),
+},t=>[uniqueIndex('idx_reset_token_hash').on(t.tokenHash)]);

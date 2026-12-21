@@ -41,7 +41,7 @@ export async function changeOwnPassword(env,a,body){
   if(typeof body.currentPassword!=='string'||bcrypt.truncates(body.currentPassword)||!await bcrypt.compare(body.currentPassword,a.password_hash))throw new ApiError('Current password is incorrect.');
   if(body.newPassword!==body.confirmPassword)throw new ApiError('Passwords do not match.');
   const h=await hashPassword(body.newPassword);
-  await env.DB.batch([env.DB.prepare('UPDATE gym_login_accounts SET password_hash=? WHERE id=?').bind(h,a.id),env.DB.prepare('DELETE FROM gym_login_sessions WHERE account_id=? AND token_hash<>?').bind(a.id,a.token_hash)]);
+  await env.DB.batch([env.DB.prepare('UPDATE gym_login_accounts SET password_hash=? WHERE id=?').bind(h,a.id),env.DB.prepare('DELETE FROM gym_login_sessions WHERE account_id=? AND token_hash<>?').bind(a.id,a.token_hash),env.DB.prepare('DELETE FROM gym_password_reset_tokens WHERE account_id=?').bind(a.id)]);
 }
 export async function readJSON(request){
   if(Number(request.headers.get('Content-Length')||0)>20000)throw new ApiError('The request is too large.',413);
