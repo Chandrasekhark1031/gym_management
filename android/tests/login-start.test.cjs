@@ -2,7 +2,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const script = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/login-start.js'), 'utf8');
+const rawScript = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/login-start.js'), 'utf8');
+const logo = fs.readFileSync(path.join(__dirname, '../app/src/main/res/drawable-nodpi/fitbro_icon.png')).toString('base64');
+assert.ok(logo.startsWith('iVBOR'));
+const script = rawScript.replace('__FITBRO_ANDROID_LOGO_BASE64__', logo);
 const origin = 'https://fitbro-gym-management.chandra2001ks.chatgpt.site';
 
 function execute(url, {mainFrame=true, hasHead=true}={}) {
@@ -62,6 +65,11 @@ for (const route of ['/login','/customer/login','/owner/register','/forgot-passw
   assert.ok(css.includes('.fitbro-public .public-header .public-nav-actions'));
   assert.ok(css.includes('.fitbro-public .fitbro-auth a[href="/"]'));
   assert.ok(!css.includes('dashboard'));
+  assert.ok(css.includes('.fitbro-public .public-header .public-brand > span'));
+  assert.ok(css.includes('.gym-brand .gym-brand-mark'));
+  assert.ok(css.includes('data:image/png;base64,' + logo));
+  assert.ok(!css.includes('.gym-club-icon'));
+  assert.ok(!css.includes('.gym-menu-button'));
   assert.equal(r.attrs.get('tabindex'),'-1');
   assert.equal(r.observers.length,1);
   r.navigate('/','mutation'); // React client-side navigation, e.g. logout.

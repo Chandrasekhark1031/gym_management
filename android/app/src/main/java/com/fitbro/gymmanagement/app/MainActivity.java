@@ -299,6 +299,17 @@ public final class MainActivity extends Activity {
         } catch (Exception e) {
             return;
         }
+        // Use the very same packaged launcher art for the public header and
+        // workspace brand marks. Do not change tenant-uploaded gym photos.
+        try (InputStream input = getResources().openRawResource(R.drawable.fitbro_icon);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            for (int n; (n = input.read(buffer)) != -1;) output.write(buffer, 0, n);
+            String logoData = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+            loginStartScript = loginStartScript.replace("__FITBRO_ANDROID_LOGO_BASE64__", logoData);
+        } catch (Exception ignored) {
+            // Keep login navigation working even if the branding asset cannot load.
+        }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             try {
                 WebViewCompat.addDocumentStartJavaScript(web, loginStartScript,

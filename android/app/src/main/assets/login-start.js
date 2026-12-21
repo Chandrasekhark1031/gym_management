@@ -8,7 +8,8 @@
   window.__fitbroAndroidAppChromeInstalled = true;
 
   const styleId = 'fitbro-android-app-only-style';
-  const css = [
+  const logoData = '__FITBRO_ANDROID_LOGO_BASE64__';
+  const brandCss = [
     '.fitbro-landing { display: none !important; }',
     '.fitbro-public .public-header .public-nav-actions,',
     '.fitbro-public .public-header .public-nav-links,',
@@ -16,7 +17,14 @@
     '.fitbro-public .public-header .public-login-options,',
     '.fitbro-public .fitbro-auth a[href="/"] { display: none !important; }',
     '.fitbro-public .public-header .public-brand { pointer-events: none !important; cursor: default !important; }'
-  ].join('\n');
+  ];
+  if (/^iVBOR[A-Za-z0-9+/=]+$/.test(logoData)) {
+    // Only FitBro's product marks; never the gym club icon, avatar or menu icons.
+    const marks = '.fitbro-public .public-header .public-brand > span, .gym-brand .gym-brand-mark';
+    brandCss.push(marks + ' { background: #fff url("data:image/png;base64,' + logoData + '") center / contain no-repeat !important; overflow: hidden; }');
+    brandCss.push('.fitbro-public .public-header .public-brand > span > svg, .gym-brand .gym-brand-mark > svg { visibility: hidden !important; }');
+  }
+  const css = brandCss.join('\n');
 
   function installStyles() {
     const parent = document.head || document.documentElement;
