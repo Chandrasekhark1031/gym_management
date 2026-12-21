@@ -21,7 +21,7 @@ export default function GymSidebar({ customer = false, onNavigate }: { customer?
   const { user, logout } = useAuthStore();
   const link = (to: string, label: string, Icon: typeof Users) => <NavLink key={to} to={to} onClick={onNavigate} className={({ isActive }) => `gym-nav-link ${isActive ? 'active' : ''}`}><Icon size={19} strokeWidth={1.7} /><span>{label}</span></NavLink>;
   return <aside className="gym-sidebar">
-    <NavLink to={customer ? '/customer/dashboard' : '/dashboard'} className="gym-brand" onClick={onNavigate}><div className="gym-brand-mark"><Dumbbell size={25} strokeWidth={2.3} /></div><div><strong>FITBRO<span>®</span></strong><small>GYM MANAGEMENT</small></div></NavLink>
+    <NavLink to={customer ? '/customer/dashboard' : '/dashboard'} className="gym-brand" onClick={onNavigate}><div className="gym-brand-mark"><img src="/fitbro-brand.png" alt="" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit', background: '#fff' }} /></div><div><strong>FITBRO<span>®</span></strong><small>GYM MANAGEMENT</small></div></NavLink>
     <div className="gym-club"><div className="gym-club-icon"><Dumbbell size={16} /></div><div><strong>{user?.gymName || 'Your gym'}</strong><small>{customer ? 'Customer portal' : 'Owner workspace'}</small></div><span className="status-dot" /></div>
     <div className="gym-nav-label">{customer ? 'YOUR MEMBERSHIP' : 'WORKSPACE'}</div>
     <nav aria-label="Main navigation" className="gym-nav">{(customer ? customerLinks : ownerLinks).map(l => link(l.to, l.label, l.icon))}</nav>

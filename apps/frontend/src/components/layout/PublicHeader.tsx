@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Dumbbell, Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const navigation = [
@@ -24,7 +24,7 @@ export default function PublicHeader() {
   const close = () => { setMobileOpen(false); };
   return <header className="public-header">
     <div className="public-nav">
-      <Link to="/" className="public-brand" aria-label="FitBro home" onClick={close}><span><Dumbbell size={23} /></span><strong>FITBRO<sup>®</sup></strong></Link>
+      <Link to="/" className="public-brand" aria-label="FitBro home" onClick={close}><span><img src="/fitbro-brand.png" alt="" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit', background: '#fff' }} /></span><strong>FITBRO<sup>®</sup></strong></Link>
       <nav className="public-nav-links" aria-label="Website navigation">{navigation.map(item => <Link key={item.to} to={item.to} onClick={close}>{item.label}</Link>)}</nav>
       <div className="public-nav-actions">
         {user ? <Link className="public-login-button" to={user.role === 'owner' ? '/dashboard' : '/customer/dashboard'}>Dashboard <ArrowUpRight size={16} /></Link> :

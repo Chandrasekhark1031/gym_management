@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, CheckCircle2, Dumbbell, Layers3, LockKeyhole, QrCode, UserRound, Users, Wallet } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, CheckCircle2, Layers3, LockKeyhole, QrCode, UserRound, Users, Wallet } from 'lucide-react';
 import PublicHeader from '../components/layout/PublicHeader';
 import { useAuthStore } from '../store/useAuthStore';
 import gymPhoto from '../assets/gym_login_bg.jpg';
@@ -58,7 +58,7 @@ export default function LandingPage() {
           <p className="landing-hero-note"><LockKeyhole size={14} />Separate owner and customer accounts.</p>
         </div>
         <div className="landing-hero-visual">
-          <div className="landing-photo-frame"><img src={gymPhoto} alt="Dumbbells on the floor of a gym" fetchPriority="high" /><div className="landing-photo-shade" /><div className="landing-photo-caption"><span>BUILT FOR THE EVERYDAY</span><strong>Focus on the people.<br />We’ll help with the paperwork.</strong></div><span className="landing-photo-mark" aria-hidden="true"><Dumbbell size={27} /></span></div>
+          <div className="landing-photo-frame"><img src={gymPhoto} alt="Dumbbells on the floor of a gym" fetchPriority="high" /><div className="landing-photo-shade" /><div className="landing-photo-caption"><span>BUILT FOR THE EVERYDAY</span><strong>Focus on the people.<br />We’ll help with the paperwork.</strong></div><span className="landing-photo-mark" aria-hidden="true"><img src="/fitbro-brand.png" alt="" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit', background: '#fff' }} /></span></div>
           <div className="landing-float member"><span className="landing-float-icon"><Users size={20} /></span><div><strong>A connected community</strong><small>Owner-managed member accounts</small></div><CheckCircle2 size={18} /></div>
           <div className="landing-float renewal"><span className="landing-float-icon"><CalendarDays size={20} /></span><div><strong>Renewals, in focus</strong><small>See the next seven days at a glance</small></div></div>
         </div>
@@ -81,7 +81,7 @@ export default function LandingPage() {
 
       <section className="landing-container landing-cta" data-reveal><span aria-hidden="true"><Bell size={27} /></span><div><p className="landing-kicker">YOUR NEXT CHAPTER STARTS HERE</p><h2>A little less admin.<br />A lot more momentum.</h2></div><Link to={ownerStart} className="landing-button light">{user ? 'Go to your dashboard' : 'Create your owner account'}<ArrowUpRight size={19} /></Link></section>
     </main>
-    <footer className="landing-footer landing-container"><div><Link to="/" className="public-brand"><span><Dumbbell size={21} /></span><strong>FITBRO<sup>®</sup></strong></Link><p>A stronger gym, together.</p></div><nav aria-label="Footer account links"><Link to="/login">Owner / Admin login</Link><Link to="/owner/register">Owner registration</Link><Link to="/customer/login">Customer login</Link></nav><small>© {new Date().getFullYear()} FitBro</small></footer>
+    <footer className="landing-footer landing-container"><div><Link to="/" className="public-brand"><span><img src="/fitbro-brand.png" alt="" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit', background: '#fff' }} /></span><strong>FITBRO<sup>®</sup></strong></Link><p>A stronger gym, together.</p></div><nav aria-label="Footer account links"><Link to="/login">Owner / Admin login</Link><Link to="/owner/register">Owner registration</Link><Link to="/customer/login">Customer login</Link></nav><small>© {new Date().getFullYear()} FitBro</small></footer>
   </div>;
 }
 function PlusIcon() { return <span className="landing-faq-plus" aria-hidden="true">+</span>; }
