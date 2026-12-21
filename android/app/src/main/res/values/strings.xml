@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FitBro New</string>
-    <string name="offline_title">FitBro could not load</string>
-    <string name="offline_message">Check your connection and try again. FitBro uses your gym’s live website.</string>
-    <string name="blocked_navigation_message">The website tried to open an address outside the verified FitBro site. Try again or open FitBro in your browser.</string>
-    <string name="open_browser">Open FitBro in browser</string>
+    <string name="app_name">Fit Bro</string>
+    <string name="offline_title">Fit Bro could not load</string>
+    <string name="offline_message">Check your connection and try again. Fit Bro uses your gym’s live website.</string>
+    <string name="blocked_navigation_message">The website tried to open an address outside the verified Fit Bro site. Try again or open Fit Bro in your browser.</string>
+    <string name="open_browser">Open Fit Bro in browser</string>
     <string name="retry">Try again</string>
-    <string name="home">Go to FitBro login</string>
+    <string name="home">Go to Fit Bro login</string>
 </resources>
