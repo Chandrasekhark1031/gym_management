@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.net.http.SslError;
@@ -301,12 +303,18 @@ public final class MainActivity extends Activity {
         }
         // Use the very same packaged launcher art for the public header and
         // workspace brand marks. Do not change tenant-uploaded gym photos.
-        try (InputStream input = getResources().openRawResource(R.drawable.fitbro_icon);
-             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            for (int n; (n = input.read(buffer)) != -1;) output.write(buffer, 0, n);
-            String logoData = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
-            loginStartScript = loginStartScript.replace("__FITBRO_ANDROID_LOGO_BASE64__", logoData);
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            Bitmap logo = BitmapFactory.decodeResource(getResources(), R.drawable.fitbro_icon);
+            if (logo != null) {
+                try {
+                    if (logo.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                        String logoData = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+                        loginStartScript = loginStartScript.replace("__FITBRO_ANDROID_LOGO_BASE64__", logoData);
+                    }
+                } finally {
+                    logo.recycle();
+                }
+            }
         } catch (Exception ignored) {
             // Keep login navigation working even if the branding asset cannot load.
         }
@@ -519,3 +527,4 @@ public final class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+
