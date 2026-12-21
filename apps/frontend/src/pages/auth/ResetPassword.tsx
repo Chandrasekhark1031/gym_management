@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { authService } from '../../services/authService';
 import AuthCard from '../../components/ui/AuthCard';
 import Button from '../../components/ui/Button';
@@ -7,10 +7,9 @@ import { PasswordInput } from '../../components/ui/Input';
 import { ErrorState } from '../../components/ui/PageStates';
 
 export default function ResetPassword() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const tokenFromUrl = searchParams.get('token');
-  const resetToken = tokenFromUrl || sessionStorage.getItem('password_reset_token');
+  const [initial] = useState(() => { const params = new URLSearchParams(window.location.hash.slice(1)); return { token: params.get('token'), role: params.get('role') === 'customer' ? 'customer' : 'owner' }; });
+  const resetToken = initial.token;
+  const loginPath = initial.role === 'customer' ? '/customer/login' : '/login';
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,9 +36,10 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       const response = await authService.resetPassword({ resetToken, password, confirmPassword });
-      sessionStorage.removeItem('password_reset_token');
+      localStorage.removeItem('jwt_token');
+      localStorage.removeItem('auth_role');
       setMessage(response.message || 'Password reset successfully. Redirecting to login...');
-      setTimeout(() => navigate('/login'), 1500);
+      setTimeout(() => window.location.replace(loginPath), 1500);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Password reset failed');
     } finally {
@@ -52,7 +52,7 @@ export default function ResetPassword() {
       title="Reset Password"
       subtitle="Choose a new password"
       footer={
-        <Link to="/login" className="text-sm text-blue-600 hover:underline">
+        <Link to={loginPath} className="text-sm text-[#174b40] hover:underline">
           Back to Login
         </Link>
       }

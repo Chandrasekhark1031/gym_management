@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { authService } from '../../services/authService';
 import AuthCard from '../../components/ui/AuthCard';
 import Button from '../../components/ui/Button';
@@ -7,6 +7,8 @@ import { Input } from '../../components/ui/Input';
 import { ErrorState } from '../../components/ui/PageStates';
 
 export default function ForgotPassword() {
+  const [params] = useSearchParams();
+  const role = params.get('role') === 'customer' ? 'customer' : 'owner';
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -22,7 +24,7 @@ export default function ForgotPassword() {
     setMessage('');
     setLoading(true);
     try {
-      const response = await authService.forgotPassword(email.trim());
+      const response = await authService.forgotPassword(email.trim(), role);
       setMessage(
         response.message ||
           'If this email is registered, a password reset link has been sent. Please check your inbox and click Change Password.'
@@ -37,9 +39,9 @@ export default function ForgotPassword() {
   return (
     <AuthCard
       title="Forgot Password"
-      subtitle="Reset your account password"
+      subtitle={'Reset your '+role+' account password'}
       footer={
-        <Link to="/login" className="text-sm text-blue-600 hover:underline">
+        <Link to={role === 'customer' ? '/customer/login' : '/login'} className="text-sm text-[#174b40] hover:underline">
           Back to Login
         </Link>
       }
@@ -64,7 +66,7 @@ export default function ForgotPassword() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="owner@example.com"
+          placeholder="you@example.com"
           required
         />
         <Button type="submit" className="w-full" loading={loading} disabled={!email.trim()}>
