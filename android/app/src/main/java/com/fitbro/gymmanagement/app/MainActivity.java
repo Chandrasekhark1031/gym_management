@@ -154,12 +154,21 @@ public final class MainActivity extends Activity {
         content.addView(logo, new LinearLayout.LayoutParams(dp(logoSize), dp(logoSize)));
         TextView brand = new TextView(this);
         brand.setText(R.string.app_name);
-        brand.setTextSize(39);
+        // Italic glyphs can extend past the measured text bounds on OEM fonts.
+        // Give the wordmark the whole available row with generous glyph padding.
+        brand.setTextSize(Math.min(35f, Math.max(24f, widthDp * .10f)));
         brand.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD_ITALIC));
         brand.setTextColor(Color.rgb(25, 27, 31));
         brand.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(-2, -2);
-        brandParams.topMargin = dp(14);
+        brand.setIncludeFontPadding(true);
+        brand.setPadding(dp(14), dp(4), dp(14), dp(6));
+        brand.setMaxLines(1);
+        if (Build.VERSION.SDK_INT >= 26) {
+            brand.setAutoSizeTextTypeUniformWithConfiguration(24, 35, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        }
+        LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        brandParams.topMargin = dp(12);
         content.addView(brand, brandParams);
         ProgressBar ring = new ProgressBar(this);
         ring.setIndeterminate(true);
