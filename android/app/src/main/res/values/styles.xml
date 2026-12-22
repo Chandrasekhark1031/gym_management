@@ -2,10 +2,10 @@
 <resources>
     <style name="Theme.FitBro" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowBackground">#F7F9F5</item>
-        <item name="android:colorAccent">#587346</item>
-        <item name="android:statusBarColor">#F7F9F5</item>
-        <item name="android:navigationBarColor">#F7F9F5</item>
+        <item name="android:windowBackground">#F7F7F9</item>
+        <item name="android:colorAccent">#B57C13</item>
+        <item name="android:statusBarColor">#F7F7F9</item>
+        <item name="android:navigationBarColor">#F7F7F9</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>

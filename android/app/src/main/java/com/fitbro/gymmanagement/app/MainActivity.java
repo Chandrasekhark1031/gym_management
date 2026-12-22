@@ -4,9 +4,11 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
@@ -30,6 +32,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -57,10 +60,12 @@ public final class MainActivity extends Activity {
     private static final int CHOOSE_IMAGE = 10;
     private static final int SAVE_CSV = 11;
     private static final int MAX_CSV_BYTES = 8 * 1024 * 1024;
-    private static final int BACKGROUND = Color.rgb(247, 249, 245);
+    private static final int BACKGROUND = Color.rgb(247, 247, 249);
     private FrameLayout root;
     private WebView web;
     private ProgressBar progress;
+    private FrameLayout splashPanel;
+    private int loadGeneration;
     private LinearLayout errorPanel;
     private TextView errorExplanation;
     private String lastTrustedUrl = UrlPolicy.HOME;
@@ -83,6 +88,8 @@ public final class MainActivity extends Activity {
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         root.addView(progress, new FrameLayout.LayoutParams(-1, dp(4), Gravity.TOP));
+        progress.setProgressTintList(ColorStateList.valueOf(Color.rgb(181, 126, 18)));
+        buildSplashPanel();
         buildErrorPanel();
 
         configureWebView();
@@ -123,6 +130,63 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /** Branded, real loading state. It disappears as soon as the trusted page is ready. */
+    private void buildSplashPanel() {
+        splashPanel = new FrameLayout(this);
+        splashPanel.setBackgroundColor(BACKGROUND);
+        splashPanel.setClickable(true);
+        ImageView artwork = new ImageView(this);
+        artwork.setImageResource(R.drawable.fitbro_splash);
+        artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        artwork.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        splashPanel.addView(artwork, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setPadding(dp(24), dp(20), dp(24), dp(20));
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.fitbro_emblem);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int widthDp = getResources().getConfiguration().screenWidthDp;
+        int heightDp = getResources().getConfiguration().screenHeightDp;
+        int logoSize = Math.min(250, Math.max(120, Math.min((int)(widthDp * .65f), (int)(heightDp * .39f))));
+        content.addView(logo, new LinearLayout.LayoutParams(dp(logoSize), dp(logoSize)));
+        TextView brand = new TextView(this);
+        brand.setText(R.string.app_name);
+        brand.setTextSize(39);
+        brand.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD_ITALIC));
+        brand.setTextColor(Color.rgb(25, 27, 31));
+        brand.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(-2, -2);
+        brandParams.topMargin = dp(14);
+        content.addView(brand, brandParams);
+        ProgressBar ring = new ProgressBar(this);
+        ring.setIndeterminate(true);
+        ring.setIndeterminateTintList(ColorStateList.valueOf(Color.rgb(190, 136, 28)));
+        ring.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ringParams = new LinearLayout.LayoutParams(dp(43), dp(43));
+        ringParams.topMargin = dp(26);
+        content.addView(ring, ringParams);
+        TextView loading = new TextView(this);
+        loading.setText(R.string.loading);
+        loading.setTextSize(15);
+        loading.setTextColor(Color.rgb(66, 68, 75));
+        loading.setGravity(Gravity.CENTER);
+        loading.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        LinearLayout.LayoutParams loadingParams = new LinearLayout.LayoutParams(-2, -2);
+        loadingParams.topMargin = dp(10);
+        content.addView(loading, loadingParams);
+        FrameLayout.LayoutParams center = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        splashPanel.addView(content, center);
+        root.addView(splashPanel, new FrameLayout.LayoutParams(-1, -1));
+        splashPanel.setVisibility(View.GONE);
+    }
+
+    private void hideSplash() {
+        if (splashPanel != null) splashPanel.setVisibility(View.GONE);
+    }
+
     private void buildErrorPanel() {
         errorPanel = new LinearLayout(this);
         errorPanel.setOrientation(LinearLayout.VERTICAL);
@@ -132,7 +196,7 @@ public final class MainActivity extends Activity {
         TextView heading = new TextView(this);
         heading.setText(R.string.offline_title);
         heading.setTextSize(23);
-        heading.setTextColor(Color.rgb(34, 51, 32));
+        heading.setTextColor(Color.rgb(31, 33, 38));
         heading.setGravity(Gravity.CENTER);
         errorPanel.addView(heading);
         errorExplanation = new TextView(this);
@@ -218,11 +282,13 @@ public final class MainActivity extends Activity {
                                 lastTrustedUrl = UrlPolicy.trusted(view.getUrl())
                                         ? view.getUrl() : UrlPolicy.LOGIN;
                                 view.setAlpha(1f);
+                                hideSplash();
                             }
                         });
                     } else if (loginStartPending && !failed) {
                         loginStartPending = false;
                         view.setAlpha(1f);
+                        hideSplash();
                     }
                 }
             }
@@ -396,13 +462,18 @@ public final class MainActivity extends Activity {
         progress.setProgress(0);
         progress.setVisibility(View.VISIBLE);
         loginStartPending = UrlPolicy.LOGIN_START.equals(url);
+        final int generation = ++loadGeneration;
+        if (splashPanel != null) splashPanel.setVisibility(loginStartPending ? View.VISIBLE : View.GONE);
         if (web != null) {
             web.setAlpha(loginStartPending ? 0f : 1f);
             if (loginStartPending) {
                 // Do not leave the view hidden if an older WebView omits the finish callback.
                 WebView startingView = web;
                 startingView.postDelayed(() -> {
-                    if (web == startingView) startingView.setAlpha(1f);
+                    if (web == startingView && generation == loadGeneration && loginStartPending && !failed) {
+                        startingView.setAlpha(1f);
+                        hideSplash();
+                    }
                 }, 8000);
             }
             web.loadUrl(UrlPolicy.trusted(url) ? url : UrlPolicy.LOGIN_START);
@@ -415,6 +486,8 @@ public final class MainActivity extends Activity {
 
     private void showError(int message) {
         failed = true;
+        hideSplash();
+        if (web != null) web.setAlpha(1f);
         errorExplanation.setText(message);
         progress.setVisibility(View.GONE);
         errorPanel.setVisibility(View.VISIBLE);

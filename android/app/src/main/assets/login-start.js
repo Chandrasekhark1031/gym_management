@@ -24,6 +24,7 @@
     brandCss.push(marks + ' { background: #fff url("data:image/png;base64,' + logoData + '") center / contain no-repeat !important; overflow: hidden; }');
     brandCss.push('.fitbro-public .public-header .public-brand > span > svg, .gym-brand .gym-brand-mark > svg { visibility: hidden !important; }');
   }
+  brandCss.push('@media(max-width:767px){ .fitbro-public .public-header { display: none !important; } .fitbro-public .fitbro-auth { min-height:100dvh !important; } }');
   const css = brandCss.join('\n');
 
   function installStyles() {
